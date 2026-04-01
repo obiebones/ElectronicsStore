@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Магазин электроники</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 20px;
+        }
+        
+        .logo h1 {
+            color: #667eea;
+            font-size: 1.5rem;
+        }
+        
+        nav {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        nav a, .cart-icon {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+        
+        nav a:hover, .cart-icon:hover {
+            color: #667eea;
+        }
+        
+        nav a.active, .cart-icon.active {
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .cart-icon {
+            position: relative;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -12px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        #user-name {
+            color: #667eea;
+            font-weight: 500;
+        }
+        
+        .logout-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .products-section {
+            padding: 2rem 0;
+        }
+        
+        .products-section h2 {
+            text-align: center;
+            color: white;
+            margin-bottom: 2rem;
+            font-size: 2rem;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            padding: 20px;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            background: #f5f5f5;
+        }
+        
+        .favorite-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 50%;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+        
+        .favorite-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .favorite-btn.active {
+            color: #ff4757;
+        }
+        
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 68, 68, 0.9);
+            color: white;
+            border: none;
+            font-size: 0.8rem;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 5px;
+            z-index: 10;
+            font-weight: bold;
+        }
+        
+        .delete-btn:hover {
+            background: #ff0000;
+        }
+        
+        .product-info {
+            padding: 15px;
+        }
+        
+        .product-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+        
+        .product-description {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            line-height: 1.4;
+            height: 60px;
+            overflow: hidden;
+        }
+        
+        .product-price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 10px 0;
+        }
+        
+        .add-to-cart {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+        
+        .add-to-cart:hover {
+            background: #2980b9;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2rem;
+            color: white;
+        }
+        
+        footer {
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            text-align: center;
+            padding: 1rem 0;
+            margin-top: 2rem;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .notification.error {
+            background: #e74c3c;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <h1>📱 Магазин электроники</h1>
+            </div>
+            <nav>
+                <a href="index.html" class="active">🏠 Главная</a>
+                <a href="favorites.html">❤️ Избранное</a>
+                <a href="orders.html">📋 Заказы</a>
+                <a href="profile.html">👤 Профиль</a>
+                <a href="admin-orders.html" id="admin-link" style="display:none;">⚙️ Админ-панель</a>
+                <div class="cart-icon" onclick="window.location.href='cart.html'">
+                    🛒 Корзина <span id="cart-count" class="cart-count">0</span>
+                </div>
+                <div id="user-info" class="user-info">
+                    <span id="user-name"></span>
+                    <button id="logout-btn" class="logout-btn" style="display:none;">Выйти</button>
+                    <a href="login.html" id="login-link">Войти</a>
+                    <a href="register.html" id="register-link">Регистрация</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="products-section">
+            <h2>🔥 Наши товары</h2>
+            <div id="products-container" class="products-grid">
+                <div class="loading">Загрузка товаров...</div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; Магазин электроники - Ляпина А.В..</p>
+        </div>
+    </footer>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        let currentUser = null;
+        let favoritesIds = [];
+        let isAdmin = false;
+        
+        function showNotification(message, isError = false) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${isError ? 'error' : ''}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+        
+        function checkAuth() {
+            const user = localStorage.getItem('user');
+            if (user) {
+                currentUser = JSON.parse(user);
+                isAdmin = currentUser.isAdmin || false;
+                document.getElementById('user-name').textContent = `👤 ${currentUser.fullname || currentUser.login}`;
+                document.getElementById('logout-btn').style.display = 'inline-block';
+                document.getElementById('login-link').style.display = 'none';
+                document.getElementById('register-link').style.display = 'none';
+                loadFavorites();
+            } else {
+                currentUser = null;
+                isAdmin = false;
+                document.getElementById('user-name').textContent = '';
+                document.getElementById('logout-btn').style.display = 'none';
+                document.getElementById('login-link').style.display = 'inline';
+                document.getElementById('register-link').style.display = 'inline';
+            }
+        }
+        
+        async function loadFavorites() {
+            if (!currentUser || currentUser.id === 0) {
+                favoritesIds = [];
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/favorites/${currentUser.id}`);
+                const favorites = await response.json();
+                favoritesIds = favorites.map(p => p.ProductID);
+                console.log('Избранное загружено:', favoritesIds);
+                updateFavoriteButtons();
+            } catch (error) {
+                console.error('Ошибка загрузки избранного:', error);
+                favoritesIds = [];
+            }
+        }
+        
+        function updateFavoriteButtons() {
+            document.querySelectorAll('.favorite-btn').forEach(btn => {
+                const productId = parseInt(btn.dataset.productId);
+                if (favoritesIds.includes(productId)) {
+                    btn.classList.add('active');
+                    btn.textContent = '❤️';
+                } else {
+                    btn.classList.remove('active');
+                    btn.textContent = '♡';
+                }
+            });
+        }
+        
+        async function toggleFavorite(productId, button, productName) {
+            if (!currentUser) {
+                showNotification('Пожалуйста, войдите в систему', true);
+                setTimeout(() => window.location.href = 'login.html', 1500);
+                return;
+            }
+            
+            if (currentUser.id === 0) {
+                showNotification('Администратор не может добавлять в избранное', true);
+                return;
+            }
+            
+            const isFavorite = favoritesIds.includes(productId);
+            
+            try {
+                if (isFavorite) {
+                    const response = await fetch(`${API_URL}/favorites/${currentUser.id}/${productId}`, {
+                        method: 'DELETE'
+                    });
+                    if (response.ok) {
+                        favoritesIds = favoritesIds.filter(id => id !== productId);
+                        button.classList.remove('active');
+                        button.textContent = '♡';
+                        showNotification(`❌ "${productName}" удален из избранного`);
+                    }
+                } else {
+                    const response = await fetch(`${API_URL}/favorites/${currentUser.id}/${productId}`, {
+                        method: 'POST'
+                    });
+                    if (response.ok) {
+                        favoritesIds.push(productId);
+                        button.classList.add('active');
+                        button.textContent = '❤️';
+                        showNotification(`✅ "${productName}" добавлен в избранное`);
+                    }
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                showNotification('Ошибка при добавлении в избранное', true);
+            }
+        }
+        
+        async function deleteProduct(productId, productName) {
+            if (!confirm(`Вы уверены, что хотите удалить товар "${productName}"?`)) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/admin/products/${productId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    showNotification(`✅ Товар "${productName}" удален`);
+                    loadProducts();
+                } else {
+                    const data = await response.json();
+                    showNotification(data.error || 'Ошибка удаления', true);
+                }
+            } catch (error) {
+                showNotification('Ошибка при удалении', true);
+            }
+        }
+        
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const span = document.getElementById('cart-count');
+            if (span) span.textContent = count;
+        }
+        
+        function addToCart(product) {
+            if (!currentUser) {
+                showNotification('Пожалуйста, войдите в систему', true);
+                setTimeout(() => window.location.href = 'login.html', 1500);
+                return;
+            }
+            
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const existing = cart.find(item => item.id === product.ProductID);
+            
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({
+                    id: product.ProductID,
+                    name: product.Name1,
+                    price: product.Price,
+                    image: product.ImagePath,
+                    quantity: 1
+                });
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            showNotification(`✅ "${product.Name1}" добавлен в корзину`);
+        }
+        
+        async function loadProducts() {
+            const container = document.getElementById('products-container');
+            
+            try {
+                const response = await fetch(`${API_URL}/products`);
+                const products = await response.json();
+                
+                if (products.length === 0) {
+                    container.innerHTML = '<div class="loading">Товары не найдены</div>';
+                    return;
+                }
+                
+                container.innerHTML = products.map(product => `
+                    <div class="product-card">
+                        <img src="/images/${product.ImagePath}" 
+                             alt="${product.Name1}" 
+                             class="product-image"
+                             onerror="this.src='https://via.placeholder.com/300x220?text=No+Image'">
+                        <button class="favorite-btn" 
+                                data-product-id="${product.ProductID}"
+                                onclick="toggleFavorite(${product.ProductID}, this, '${product.Name1.replace(/'/g, "\\'")}')">
+                            ${favoritesIds.includes(product.ProductID) ? '❤️' : '♡'}
+                        </button>
+                        ${isAdmin ? `<button class="delete-btn" onclick="deleteProduct(${product.ProductID}, '${product.Name1.replace(/'/g, "\\'")}')">🗑️ Удалить</button>` : ''}
+                        <div class="product-info">
+                            <h3 class="product-title">${product.Name1}</h3>
+                            <p class="product-description">${product.Description.substring(0, 100)}...</p>
+                            <div class="product-price">${product.Price.toLocaleString()} ₽</div>
+                            <button class="add-to-cart" onclick='addToCart(${JSON.stringify(product).replace(/"/g, '&quot;')})'>
+                                🛒 Добавить в корзину
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Ошибка:', error);
+                container.innerHTML = '<div class="loading">❌ Ошибка загрузки товаров</div>';
+            }
+        }
+        
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            checkAuth();
+            await loadProducts();
+            updateCartCount();
+            
+            document.getElementById('logout-btn')?.addEventListener('click', logout);
+        });
+    </script>
+</body>
+</html>

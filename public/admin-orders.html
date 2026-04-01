@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление заказами</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 20px;
+        }
+        
+        .logo h1 {
+            color: #667eea;
+            font-size: 1.5rem;
+        }
+        
+        nav {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        nav a:hover, nav a.active {
+            color: #667eea;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .logout-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .admin-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .admin-header h2 {
+            color: #333;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .stat-badge {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .order-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .order-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            cursor: pointer;
+        }
+        
+        .order-header-left {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .order-header-right {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .order-id {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .order-date {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .order-status {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        
+        .order-user {
+            font-size: 0.9rem;
+        }
+        
+        .order-total {
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .toggle-icon {
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+        }
+        
+        .toggle-icon.expanded {
+            transform: rotate(180deg);
+        }
+        
+        .order-details {
+            display: none;
+            padding: 1.5rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .order-details.active {
+            display: block;
+        }
+        
+        .customer-info {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .customer-info h4 {
+            color: #667eea;
+            margin-bottom: 0.8rem;
+        }
+        
+        .customer-info p {
+            margin: 0.5rem 0;
+            color: #555;
+        }
+        
+        .status-control {
+            background: #f0f0f0;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .status-control label {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .status-select {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            font-size: 0.9rem;
+            background: white;
+        }
+        
+        .status-select.status-new { border-left: 4px solid #1976d2; }
+        .status-select.status-processed { border-left: 4px solid #f57c00; }
+        .status-select.status-delivered { border-left: 4px solid #388e3c; }
+        .status-select.status-cancelled { border-left: 4px solid #d32f2f; }
+        
+        .update-status-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .update-status-btn:hover {
+            background: #5a67d8;
+        }
+        
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .items-table th,
+        .items-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .items-table th {
+            background: #f0f0f0;
+            font-weight: 600;
+        }
+        
+        .product-image {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .empty-orders {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2rem;
+            color: #666;
+        }
+        
+        footer {
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            text-align: center;
+            padding: 1rem 0;
+            margin-top: 2rem;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .notification.error {
+            background: #e74c3c;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .order-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .items-table {
+                font-size: 0.85rem;
+            }
+            .status-control {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <h1>👑 Админ-панель</h1>
+            </div>
+            <nav>
+                <a href="index.html">🏠 Главная</a>
+                <a href="orders.html">📋 Мои заказы</a>
+                <a href="admin-orders.html" class="active">⚙️ Управление заказами</a>
+                <div class="user-info">
+                    <span id="user-name"></span>
+                    <button id="logout-btn" class="logout-btn">Выйти</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="admin-container">
+            <div class="admin-header">
+                <h2>⚙️ Управление заказами</h2>
+                <div class="stats">
+                    <span class="stat-badge">Всего заказов: <span id="total-orders">0</span></span>
+                    <span class="stat-badge">🟢 Новые: <span id="new-orders">0</span></span>
+                    <span class="stat-badge">🟡 Обработанные: <span id="processed-orders">0</span></span>
+                    <span class="stat-badge">🔵 Доставленные: <span id="delivered-orders">0</span></span>
+                    <span class="stat-badge">🔴 Отмененные: <span id="cancelled-orders">0</span></span>
+                </div>
+            </div>
+            <div id="orders-list">
+                <div class="loading">Загрузка заказов...</div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; Магазин электроники - Ляпина А.В.</p>
+        </div>
+    </footer>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        let currentUser = null;
+        
+        function showNotification(message, isError = false) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${isError ? 'error' : ''}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+        
+        function checkAuth() {
+            const user = localStorage.getItem('user');
+            if (!user) {
+                window.location.href = 'login.html';
+                return false;
+            }
+            currentUser = JSON.parse(user);
+            if (!currentUser.isAdmin) {
+                showNotification('Доступ запрещен. Только для администратора', true);
+                setTimeout(() => window.location.href = 'index.html', 1500);
+                return false;
+            }
+            document.getElementById('user-name').textContent = `👑 ${currentUser.fullname}`;
+            return true;
+        }
+        
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('ru-RU', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        function formatPrice(price) {
+            return price.toLocaleString('ru-RU') + ' ₽';
+        }
+        
+        function getStatusText(status) {
+            const statusMap = {
+                'новый': '🟢 Новый',
+                'обработан': '🟡 Обработан',
+                'доставлен': '🔵 Доставлен',
+                'отменен': '🔴 Отменен'
+            };
+            return statusMap[status] || status;
+        }
+        
+        function getStatusClass(status) {
+            const classMap = {
+                'новый': 'status-new',
+                'обработан': 'status-processed',
+                'доставлен': 'status-delivered',
+                'отменен': 'status-cancelled'
+            };
+            return classMap[status] || '';
+        }
+        
+        async function updateOrderStatus(orderId, newStatus) {
+            if (!confirm(`Вы уверены, что хотите изменить статус заказа #${orderId} на "${newStatus}"?`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/admin/orders/${orderId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    showNotification(`✅ Статус заказа #${orderId} изменен на "${newStatus}"`);
+                    loadOrders(); // Перезагружаем список заказов
+                } else {
+                    showNotification(data.error || 'Ошибка обновления статуса', true);
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                showNotification('Ошибка при обновлении статуса', true);
+            }
+        }
+        
+        function toggleOrder(orderId) {
+            const details = document.getElementById(`order-details-${orderId}`);
+            const icon = document.getElementById(`toggle-icon-${orderId}`);
+            if (details.classList.contains('active')) {
+                details.classList.remove('active');
+                icon.classList.remove('expanded');
+                icon.textContent = '▼';
+            } else {
+                details.classList.add('active');
+                icon.classList.add('expanded');
+                icon.textContent = '▲';
+            }
+        }
+        
+        function updateStats(orders) {
+            const newCount = orders.filter(o => o.status === 'новый').length;
+            const processedCount = orders.filter(o => o.status === 'обработан').length;
+            const deliveredCount = orders.filter(o => o.status === 'доставлен').length;
+            const cancelledCount = orders.filter(o => o.status === 'отменен').length;
+            
+            document.getElementById('new-orders').textContent = newCount;
+            document.getElementById('processed-orders').textContent = processedCount;
+            document.getElementById('delivered-orders').textContent = deliveredCount;
+            document.getElementById('cancelled-orders').textContent = cancelledCount;
+            document.getElementById('total-orders').textContent = orders.length;
+        }
+        
+        async function loadOrders() {
+            const container = document.getElementById('orders-list');
+            
+            try {
+                const response = await fetch(`${API_URL}/orders/0`); // userId=0 для админа
+                const orders = await response.json();
+                
+                updateStats(orders);
+                
+                if (orders.length === 0) {
+                    container.innerHTML = '<div class="empty-orders"><h3>😢 Заказов пока нет</h3><p>Создайте тестовый заказ через корзину</p></div>';
+                    return;
+                }
+                
+                container.innerHTML = orders.map(order => `
+                    <div class="order-card">
+                        <div class="order-header" onclick="toggleOrder(${order.orderId})">
+                            <div class="order-header-left">
+                                <span class="order-id">📦 Заказ #${order.orderId}</span>
+                                <span class="order-date">📅 ${formatDate(order.date)}</span>
+                                <span class="order-status">${getStatusText(order.status)}</span>
+                                <span class="order-user">👤 ${order.customer.login || 'Пользователь'} (${order.customer.fullname})</span>
+                            </div>
+                            <div class="order-header-right">
+                                <span class="order-total">💰 ${formatPrice(order.total)}</span>
+                                <span class="toggle-icon" id="toggle-icon-${order.orderId}">▼</span>
+                            </div>
+                        </div>
+                        <div class="order-details" id="order-details-${order.orderId}">
+                            <div class="customer-info">
+                                <h4>👤 Информация о получателе</h4>
+                                <p><strong>ФИО:</strong> ${order.customer.fullname}</p>
+                                <p><strong>Телефон:</strong> ${order.customer.phone}</p>
+                                <p><strong>Адрес:</strong> ${order.customer.address}</p>
+                                <p><strong>Логин:</strong> ${order.customer.login || 'неизвестно'}</p>
+                            </div>
+                            
+                            <div class="status-control">
+                                <label>📌 Изменить статус заказа:</label>
+                                <select id="status-select-${order.orderId}" class="status-select ${getStatusClass(order.status)}">
+                                    <option value="новый" ${order.status === 'новый' ? 'selected' : ''}>🟢 Новый</option>
+                                    <option value="обработан" ${order.status === 'обработан' ? 'selected' : ''}>🟡 Обработан</option>
+                                    <option value="доставлен" ${order.status === 'доставлен' ? 'selected' : ''}>🔵 Доставлен</option>
+                                    <option value="отменен" ${order.status === 'отменен' ? 'selected' : ''}>🔴 Отменен</option>
+                                </select>
+                                <button class="update-status-btn" onclick="updateOrderStatus(${order.orderId}, document.getElementById('status-select-${order.orderId}').value)">
+                                    Применить
+                                </button>
+                            </div>
+                            
+                            <div class="order-items">
+                                <table class="items-table">
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th>Товар</th>
+                                            <th>Цена</th>
+                                            <th>Кол-во</th>
+                                            <th>Сумма</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${order.items.map(item => `
+                                            <tr>
+                                                <td><img src="/images/${item.image}" class="product-image" onerror="this.src='https://via.placeholder.com/50x50?text=No+Image'"></td>
+                                                <td>${item.name}</td>
+                                                <td>${formatPrice(item.price)}</td>
+                                                <td>${item.quantity}</td>
+                                                <td><strong>${formatPrice(item.price * item.quantity)}</strong></td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                    <tfoot>
+                                        <tr style="background: #f8f9fa;">
+                                            <td colspan="4" style="text-align: right;"><strong>ИТОГО:</strong></td>
+                                            <td><strong>${formatPrice(order.total)}</strong></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Ошибка загрузки заказов:', error);
+                container.innerHTML = '<div class="empty-orders"><h3>❌ Ошибка загрузки заказов</h3><p>Проверьте подключение к серверу</p></div>';
+            }
+        }
+        
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!checkAuth()) return;
+            loadOrders();
+            document.getElementById('logout-btn').addEventListener('click', logout);
+        });
+        
+        // Делаем функции глобальными для onclick
+        window.toggleOrder = toggleOrder;
+        window.updateOrderStatus = updateOrderStatus;
+    </script>
+</body>
+</html>

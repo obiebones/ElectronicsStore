@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Корзина</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 20px;
+        }
+        
+        .logo h1 {
+            color: #667eea;
+            font-size: 1.5rem;
+        }
+        
+        nav {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        nav a, .cart-icon {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+        
+        nav a:hover, .cart-icon:hover {
+            color: #667eea;
+        }
+        
+        nav a.active, .cart-icon.active {
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .cart-icon {
+            position: relative;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -12px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        #user-name {
+            color: #667eea;
+            font-weight: 500;
+        }
+        
+        .logout-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .cart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .cart-items {
+            margin-bottom: 2rem;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .cart-item-info {
+            flex: 2;
+        }
+        
+        .cart-item-title {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .cart-item-price {
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .cart-item-quantity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .quantity-btn {
+            background: #f0f0f0;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        .quantity-btn:hover {
+            background: #ddd;
+        }
+        
+        .remove-item {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .cart-total {
+            text-align: right;
+            padding-top: 1rem;
+            border-top: 2px solid #eee;
+        }
+        
+        .cart-total h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        #total-price {
+            color: #e74c3c;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background: #5a67d8;
+        }
+        
+        .empty-cart {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+        
+        .empty-cart h3 {
+            margin-bottom: 1rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+        }
+        
+        .close {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .close:hover {
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .notification.error {
+            background: #e74c3c;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        footer {
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            text-align: center;
+            padding: 1rem 0;
+            margin-top: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .cart-item {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .cart-item-quantity {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <h1>📱 Магазин электроники</h1>
+            </div>
+            <nav>
+                <a href="index.html">🏠 Главная</a>
+                <a href="favorites.html">❤️ Избранное</a>
+                <a href="profile.html">👤 Профиль</a>
+                <a href="orders.html">📋 Заказы</a>
+                <a href="admin-orders.html" id="admin-link" style="display:none;">⚙️ Админ-панель</a>
+                <div class="cart-icon active" onclick="window.location.href='cart.html'">
+                    🛒 Корзина <span id="cart-count" class="cart-count">0</span>
+                </div>
+                <div id="user-info" class="user-info">
+                    <span id="user-name"></span>
+                    <button id="logout-btn" class="logout-btn" style="display:none;">Выйти</button>
+                    <a href="login.html" id="login-link">Войти</a>
+                    <a href="register.html" id="register-link">Регистрация</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="cart-container">
+            <h2>🛒 Корзина</h2>
+            <div id="cart-items" class="cart-items">
+                <div class="empty-cart">Корзина пуста</div>
+            </div>
+            <div id="cart-total" class="cart-total" style="display: none;">
+                <h3>Итого: <span id="total-price">0</span> ₽</h3>
+                <button id="checkout-btn" class="btn-primary">Оформить заказ</button>
+            </div>
+        </div>
+    </main>
+
+    <div id="order-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>📝 Оформление заказа</h2>
+            <form id="order-form">
+                <div class="form-group">
+                    <label for="fullname">ФИО:</label>
+                    <input type="text" id="fullname" name="fullname" required placeholder="Иванов Иван Иванович">
+                </div>
+                <div class="form-group">
+                    <label for="phone">Телефон:</label>
+                    <input type="tel" id="phone" name="phone" required placeholder="+7 (999) 123-45-67">
+                </div>
+                <div class="form-group">
+                    <label for="address">Адрес доставки:</label>
+                    <textarea id="address" name="address" rows="3" required placeholder="Город, улица, дом, квартира"></textarea>
+                </div>
+                <button type="submit" class="btn-primary">✅ Подтвердить заказ</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; Магазин электроники - Ляпина А.В.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Весь код в одном месте, без внешних файлов
+        const API_URL = 'http://localhost:3000/api';
+        let currentUser = null;
+        let cart = [];
+        
+        function showNotification(message, isError = false) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${isError ? 'error' : ''}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+        
+        function checkAuth() {
+            const user = localStorage.getItem('user');
+            if (user) {
+                currentUser = JSON.parse(user);
+                document.getElementById('user-name').textContent = `👤 ${currentUser.fullname || currentUser.login}`;
+                document.getElementById('logout-btn').style.display = 'inline-block';
+                document.getElementById('login-link').style.display = 'none';
+                document.getElementById('register-link').style.display = 'none';
+                console.log('Пользователь авторизован:', currentUser);
+                return true;
+            } else {
+                currentUser = null;
+                document.getElementById('user-name').textContent = '';
+                document.getElementById('logout-btn').style.display = 'none';
+                document.getElementById('login-link').style.display = 'inline';
+                document.getElementById('register-link').style.display = 'inline';
+                return false;
+            }
+            
+
+}
+        
+        
+        function loadCart() {
+            const savedCart = localStorage.getItem('cart');
+            if (savedCart) {
+                cart = JSON.parse(savedCart);
+                console.log('Корзина загружена, товаров:', cart.length);
+            } else {
+                cart = [];
+            }
+            updateCartDisplay();
+            updateCartCount();
+        }
+        
+        function saveCart() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+        }
+        
+        function updateCartCount() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const cartCountSpan = document.getElementById('cart-count');
+            if (cartCountSpan) cartCountSpan.textContent = totalItems;
+        }
+        
+        function updateQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    cart = cart.filter(item => item.id !== productId);
+                }
+                saveCart();
+                updateCartDisplay();
+            }
+        }
+        
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            saveCart();
+            updateCartDisplay();
+            showNotification('Товар удален из корзины');
+        }
+        
+        function updateCartDisplay() {
+            const cartContainer = document.getElementById('cart-items');
+            const cartTotalDiv = document.getElementById('cart-total');
+            const totalPriceSpan = document.getElementById('total-price');
+            
+            if (!cartContainer) return;
+            
+            if (cart.length === 0) {
+                cartContainer.innerHTML = '<div class="empty-cart"><h3>🛒 Корзина пуста</h3><p>Добавьте товары из каталога</p><button class="btn-primary" onclick="window.location.href=\'index.html\'">Перейти к товарам</button></div>';
+                cartTotalDiv.style.display = 'none';
+                return;
+            }
+            
+            cartTotalDiv.style.display = 'block';
+            let total = 0;
+            cartContainer.innerHTML = '';
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                cartItem.innerHTML = `
+                    <div class="cart-item-info">
+                        <div class="cart-item-title">${item.name}</div>
+                        <div class="cart-item-price">${item.price.toLocaleString()} ₽</div>
+                    </div>
+                    <div class="cart-item-quantity">
+                        <button class="quantity-btn" onclick="updateQuantity(${item.id}, -1)">-</button>
+                        <span>${item.quantity}</span>
+                        <button class="quantity-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
+                        <button class="remove-item" onclick="removeFromCart(${item.id})">Удалить</button>
+                    </div>
+                    <div class="cart-item-total"><strong>${itemTotal.toLocaleString()} ₽</strong></div>
+                `;
+                cartContainer.appendChild(cartItem);
+            });
+            
+            if (totalPriceSpan) {
+                totalPriceSpan.textContent = total.toLocaleString();
+            }
+        }
+        
+        async function checkoutOrder(customerData) {
+            if (!currentUser) {
+                showNotification('Пожалуйста, войдите в систему', true);
+                setTimeout(() => window.location.href = 'login.html', 1500);
+                return;
+            }
+            
+            const order = {
+                userId: currentUser.id,
+                customer: {
+                    fullname: customerData.fullname,
+                    phone: customerData.phone,
+                    address: customerData.address
+                },
+                items: cart.map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    quantity: item.quantity,
+                    image: item.image
+                })),
+                total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+            };
+            
+            console.log('Отправка заказа:', JSON.stringify(order, null, 2));
+            
+            try {
+                const response = await fetch(`${API_URL}/orders`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(order)
+                });
+                
+                const data = await response.json();
+                console.log('Ответ сервера:', data);
+                
+                if (data.success) {
+                    cart = [];
+                    saveCart();
+                    updateCartDisplay();
+                    
+                    showNotification(`✅ Заказ #${data.orderId} оформлен! Сумма: ${order.total.toLocaleString()} ₽`);
+                    
+                    setTimeout(() => {
+                        window.location.href = 'orders.html';
+                    }, 2000);
+                } else {
+                    showNotification(data.error || 'Ошибка при оформлении заказа', true);
+                }
+            } catch (error) {
+                console.error('Ошибка отправки заказа:', error);
+                showNotification('Ошибка при оформлении заказа: ' + error.message, true);
+            }
+        }
+        
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            loadCart();
+            
+            const logoutBtn = document.getElementById('logout-btn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', logout);
+            }
+            
+            // Модальное окно
+            const modal = document.getElementById('order-modal');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            const closeBtn = document.querySelector('.close');
+            const orderForm = document.getElementById('order-form');
+            
+            if (checkoutBtn) {
+                checkoutBtn.onclick = () => {
+                    if (!currentUser) {
+                        showNotification('Пожалуйста, войдите в систему', true);
+                        setTimeout(() => window.location.href = 'login.html', 1500);
+                        return;
+                    }
+                    if (cart.length === 0) {
+                        showNotification('Корзина пуста!', true);
+                        return;
+                    }
+                    modal.style.display = 'block';
+                };
+            }
+            
+            if (closeBtn) {
+                closeBtn.onclick = () => {
+                    modal.style.display = 'none';
+                };
+            }
+            
+            window.onclick = (event) => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            };
+            
+            if (orderForm) {
+                orderForm.onsubmit = (e) => {
+                    e.preventDefault();
+                    
+                    const fullname = document.getElementById('fullname').value;
+                    const phone = document.getElementById('phone').value;
+                    const address = document.getElementById('address').value;
+                    
+                    if (!fullname || !phone || !address) {
+                        showNotification('Заполните все поля!', true);
+                        return;
+                    }
+                    
+                    modal.style.display = 'none';
+                    orderForm.reset();
+                    
+                    checkoutOrder({ fullname, phone, address });
+                };
+            }
+        });
+        
+        // Делаем функции глобальными для onclick
+        window.updateQuantity = updateQuantity;
+        window.removeFromCart = removeFromCart;
+    </script>
+</body>
+</html>

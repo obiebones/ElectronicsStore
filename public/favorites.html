@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Избранное - ElectronicsStore</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .favorites-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        .favorites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .favorite-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            position: relative;
+        }
+        .favorite-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        .favorite-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .favorite-info {
+            padding: 1rem;
+        }
+        .favorite-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .favorite-price {
+            font-size: 1.3rem;
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+        .remove-favorite {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        .remove-favorite:hover {
+            background: #ff4757;
+            color: white;
+            transform: scale(1.1);
+        }
+        .empty-favorites {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+        .empty-favorites h3 {
+            margin-bottom: 1rem;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <h1>📱 Магазин электроники</h1>
+            </div>
+            <nav>
+                <a href="index.html">🏠 Главная</a>
+                <a href="favorites.html" class="active">❤️ Избранное</a>
+                <a href="orders.html">📋 Заказы</a>
+                <a href="profile.html">👤 Профиль</a>
+                <a href="admin-orders.html" id="admin-link" style="display:none;">⚙️ Админ-панель</a>
+                <div class="cart-icon" onclick="window.location.href='cart.html'">
+                    🛒 Корзина <span id="cart-count" class="cart-count">0</span>
+                </div>
+                <div id="user-info" class="user-info">
+                    <span id="user-name"></span>
+                    <button id="logout-btn" class="logout-btn">Выйти</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="favorites-container">
+            <h2>❤️ Мои избранные товары</h2>
+            <div id="favorites-grid" class="favorites-grid">
+                <div class="loading">Загрузка...</div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; Магазин электроники - Ляпина А.В.</p>
+        </div>
+    </footer>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        let currentUser = null;
+        
+        function checkAuth() {
+            const user = localStorage.getItem('user');
+            if (!user) {
+                window.location.href = 'login.html';
+                return false;
+            }
+            currentUser = JSON.parse(user);
+            return true;
+        }
+        
+        async function loadFavorites() {
+            if (!checkAuth()) return;
+            
+            const container = document.getElementById('favorites-grid');
+            
+            try {
+                const response = await fetch(`${API_URL}/favorites/${currentUser.id}`);
+                const favorites = await response.json();
+                
+                if (favorites.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-favorites">
+                            <h3>😢 У вас пока нет избранных товаров</h3>
+                            <p>Добавьте товары в избранное, нажав на ❤️ на главной странице</p>
+                            <button class="btn-primary" onclick="window.location.href='index.html'">
+                                Перейти к товарам
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = favorites.map(product => `
+                    <div class="favorite-card">
+                        <img src="/images/${product.ImagePath}" 
+                             alt="${product.Name1}" 
+                             class="favorite-image"
+                             onerror="this.src='https://via.placeholder.com/300x200?text=No+Image'">
+                        <button class="remove-favorite" onclick="removeFromFavorites(${product.ProductID})">
+                            ❤️
+                        </button>
+                        <div class="favorite-info">
+                            <h3 class="favorite-title">${product.Name1}</h3>
+                            <p class="favorite-description">${product.Description.substring(0, 80)}...</p>
+                            <div class="favorite-price">${product.Price.toLocaleString()} ₽</div>
+                            <button class="add-to-cart" onclick='addToCart(${JSON.stringify(product).replace(/"/g, '&quot;')})'>
+                                🛒 В корзину
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Ошибка загрузки избранного:', error);
+                container.innerHTML = '<div class="empty-favorites">Ошибка загрузки избранного</div>';
+            }
+        }
+        
+        async function removeFromFavorites(productId) {
+            if (!currentUser) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/favorites/${currentUser.id}/${productId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    loadFavorites(); // Перезагружаем список
+                    updateCartCount();
+                }
+            } catch (error) {
+                console.error('Ошибка удаления из избранного:', error);
+            }
+        }
+        
+        function addToCart(product) {
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const existingItem = cart.find(item => item.id === product.ProductID);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({
+                    id: product.ProductID,
+                    name: product.Name1,
+                    price: product.Price,
+                    image: product.ImagePath,
+                    quantity: 1
+                });
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            
+            alert('Товар добавлен в корзину!');
+        }
+        
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const cartCountSpan = document.getElementById('cart-count');
+            if (cartCountSpan) cartCountSpan.textContent = count;
+        }
+        
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFavorites();
+            updateCartCount();
+            
+            const logoutBtn = document.getElementById('logout-btn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', logout);
+            }
+            
+            if (currentUser) {
+                const userNameSpan = document.getElementById('user-name');
+                if (userNameSpan) {
+                    userNameSpan.textContent = `👤 ${currentUser.fullname || currentUser.login}`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

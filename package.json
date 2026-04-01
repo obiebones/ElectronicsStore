@@ -1,0 +1,26 @@
+{
+  "name": "electronics-store",
+  "version": "1.0.0",
+  "description": "Интернет-магазин электроники",
+  "main": "server-simple.js",
+  "scripts": {
+    "start": "node server-simple.js",
+    "dev": "nodemon server-simple.js"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.4",
+    "cors": "^2.8.6",
+    "express": "^4.22.1",
+    "odbc": "^2.4.9"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  },
+  "keywords": [
+    "electronics",
+    "store",
+    "ecommerce"
+  ],
+  "author": "",
+  "license": "ISC"
+}

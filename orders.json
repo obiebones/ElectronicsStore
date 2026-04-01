@@ -1,0 +1,44 @@
+[
+  {
+    "orderId": 1,
+    "userId": 1,
+    "customer": {
+      "fullname": "1",
+      "phone": "1",
+      "address": "1"
+    },
+    "items": [
+      {
+        "id": 5,
+        "name": "Умные часы Samsung Galaxy Watch 5",
+        "price": 22990,
+        "quantity": 1,
+        "image": "samsung_galaxy_watch_5.jpg"
+      }
+    ],
+    "total": 22990,
+    "date": "2026-04-01T18:47:34.296Z",
+    "status": "обработан"
+  },
+  {
+    "orderId": 2,
+    "userId": 1,
+    "customer": {
+      "fullname": "1",
+      "phone": "1",
+      "address": "1"
+    },
+    "items": [
+      {
+        "id": 3,
+        "name": "Ноутбук ASUS TUF Gaming F15",
+        "price": 79990,
+        "quantity": 1,
+        "image": "asus_tuf_f15.jpg"
+      }
+    ],
+    "total": 79990,
+    "date": "2026-04-01T19:10:32.526Z",
+    "status": "новый"
+  }
+]
